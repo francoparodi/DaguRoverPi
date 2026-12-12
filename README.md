@@ -1,245 +1,200 @@
 # DaguRoverPi
 
-Python/Flask porting (during my free time) of one of my old java/JSF2 project [RaspDaguRover](https://github.com/francoparodi/RaspiDaguRover) with some improvements as:
-* Users handling (stored in SQLlite DB)
-* GPS support and GEO data (stored in SQLlite DB)
+[![CI](https://github.com/francoparodi/DaguRoverPi/actions/workflows/ci.yml/badge.svg)](https://github.com/francoparodi/DaguRoverPi/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![dagu_rover_main](docs/img/dagu_rover_main.jpg)
+Drive a Raspberry Pi rover from the browser, watching its camera and tracking
+its GPS position.
 
-* **Demo**
-![demo](docs/img/demo.gif)
+DaguRoverPi is the Python/Flask rewrite of my earlier Java/JSF project
+[RaspiDaguRover](https://github.com/francoparodi/RaspiDaguRover), adding user
+management and GPS tracking.
 
-The user (after login) can control rover movements, see environment via camera, switch on/off frontal lamp.
+![Dagu rover](docs/img/dagu_rover_main.jpg)
 
-* **Login**
-![login](docs/img/login.png)
+![Demo](docs/img/demo.gif)
 
-* **Cockpit**
-![cockpit](docs/img/cockpit.png)
+## Features
 
-* **Users handling**
-![users](docs/img/users.png)
+- **Cockpit**: drive with on-screen buttons or the arrow keys, set the motor
+  power, watch the live camera stream and the current GPS position.
+- **Fail-safe**: the browser sends a heartbeat every few seconds; if it stops
+  (Wi-Fi lost, tab closed, laptop asleep) the rover stops by itself. Logging
+  out or hiding the page also stops it.
+- **GPS tracking**: positions are read from a u-blox NEO-6M module, recorded at
+  a configurable interval in a rolling history, and linked to a map.
+- **Users and roles**: administrators manage users and settings; pilots can
+  only drive. Passwords are hashed, every form is CSRF-protected.
+- **Runs anywhere**: without a Raspberry Pi the GPIO layer is replaced by an
+  in-memory stub and the GPS by a simulator, so the whole application can be
+  developed and tested on a laptop.
 
-* **Settings**
-![settings](docs/img/settings.png)
+## Architecture
 
-* **GPS data**
-![GPS data](docs/img/gps_data.png)
+```text
+dagurover/
+├── __init__.py    application factory: wires drivetrain, watchdog and GPS tracker
+├── drivetrain.py  skid-steer motor control over RPi.GPIO (thread-safe)
+├── watchdog.py    stops the rover when the cockpit heartbeat is lost
+├── gps.py         NMEA parsing, background reader, GPS simulator
+├── cockpit.py     cockpit page and JSON API (/api/drive, /api/power, /api/heartbeat)
+├── admin.py       settings and GPS history pages
+├── auth.py        login / logout
+├── users.py       user management (administrators only)
+├── models.py      SQLAlchemy models: User, Settings, GpsRecord
+├── forms.py       WTForms forms
+├── cli.py         flask commands: init-db, create-admin, motors-test, gps-monitor
+├── hardware.py    imports RPi.GPIO, or the in-memory stub off the Pi
+└── static/js/cockpit.js  browser side: commands, heartbeat, status rendering
+```
 
-Lost connection will stop rover.
+The hardware classes (`Drivetrain`, `ConnectionWatchdog`, `GpsTracker`) do not
+depend on Flask, so they are unit-tested in isolation; the web layer only
+translates HTTP requests into calls on them.
 
-List of materials used to develop this rover solution:
+## Hardware
 
-* **Pololu Dagu Rover (with 4 motors)**
-![pololu_dagu_rover](docs/img/pololu_dagu_rover.jpg)
+| Part | Notes |
+| --- | --- |
+| [Pololu Dagu Rover 5](https://www.pololu.com/) chassis | 4 DC motors |
+| Dagu 4-channel motor controller | one DIR line per motor, PWM shared by each side |
+| Raspberry Pi 3 Model B | |
+| Raspberry Pi Camera v2.1 + case | streamed by [Motion](https://motion-project.github.io/) |
+| u-blox NEO-6M GPS module | on the Pi UART |
+| JQC-3FF-S-Z relay module + front lamp (3 × AAA) | wired, not yet driven by the software |
+| 10000 mAh power bank | powers the Raspberry Pi |
+| 7.4 V 5000 mAh LiPo battery | powers the motors |
+| Two power switches, a food container as the body | |
 
-* **Food tapperware**
-![food_tapperware](docs/img/food_tapperware.jpg)
+### Wiring
 
-* **Raspberry Pi 3 B Model**
-![raspberry_pi_3](docs/img/raspberry_pi_3_B.jpg)
+![Wiring diagram](docs/img/connection_schema.svg)
 
-* **Raspberry Pi Camera V2.1**
-![raspberry_pi_camera_v21](docs/img/raspberry_pi_camera_v21.jpeg)
+The pins are defined in `MotorPins` (`dagurover/drivetrain.py`) and can be
+changed through `MOTOR_PINS` in the configuration.
 
-* **Raspberry Pi Camera case**
-![raspberry_pi_camera_case](docs/img/raspberry_pi_camera_case.jpg)
+<details>
+<summary>Photos of the parts and of the assembled rover</summary>
 
-* **Raspberry supply battery (10000mAh Powerbank)**
-![raspberry_pi_supply_battery](docs/img/raspberry_pi_supply_battery.jpg)
+| | |
+| --- | --- |
+| ![Chassis](docs/img/pololu_dagu_rover.jpg) | ![Motor controller](docs/img/4ch_motor_controller.jpg) |
+| ![Raspberry Pi 3](docs/img/raspberry_pi_3_B.jpg) | ![Camera](docs/img/raspberry_pi_camera_v21.jpeg) |
+| ![Camera case](docs/img/raspberry_pi_camera_case.jpg) | ![GPS module](docs/img/gps_module.jpg) |
+| ![Relay](docs/img/raspberry_pi_relay.jpg) | ![Front lamp](docs/img/frontal_lamp.jpg) |
+| ![Power bank](docs/img/raspberry_pi_supply_battery.jpg) | ![LiPo battery](docs/img/motors_supply_battery.jpg) |
+| ![Raspberry switch](docs/img/raspberry_switch.jpg) | ![Motors switch](docs/img/motors_switch.jpg) |
+| ![Body](docs/img/food_tapperware.jpg) | ![Lamp](docs/img/lamp.jpg) |
+| ![Lamp mounted](docs/img/lamp_tapperware.jpg) | ![Top view](docs/img/top.jpg) |
 
-* **Raspberry switch**
-![raspberry_switch](docs/img/raspberry_switch.jpg)
+</details>
 
+## Getting started
 
-* **Motors supply battery (5000mAh LiPo battery)**
-![motors_supply_battery](docs/img/motors_supply_battery.jpg)
+Requirements: Python 3.10 or newer.
 
-* **4-Channel Motors controller circuit**
-![4ch_motor_controller](docs/img/4ch_motor_controller.jpg)
+```sh
+git clone https://github.com/francoparodi/DaguRoverPi.git
+cd DaguRoverPi
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"          # on the Raspberry Pi: pip install -e ".[pi]"
 
-* **Motors power switch**
-![motors_switch](docs/img/motors_switch.jpg)
+flask --app dagurover init-db --demo
+flask --app dagurover run --debug
+```
 
-* **Frontal lamp with 3-AAA supply battery**
-![frontal_lamp](docs/img/frontal_lamp.jpg)
+Open <http://127.0.0.1:5000> and log in as `admin` / `admin123` (administrator)
+or `user` / `user1234` (pilot). Off the Pi the motors are simulated and the
+GPS reports a position wandering around a fixed point.
 
-* **Relè to power on-off frontal lamp**
-![raspberry_pi_relay](docs/img/raspberry_pi_relay.jpg)
+For a real deployment create your own administrator instead of the demo
+accounts:
 
-* **GPS Module**
-![raspberry_pi_relay](docs/img/gps_module.jpg)
+```sh
+flask --app dagurover init-db
+flask --app dagurover create-admin
+```
 
-**Connection schema**
-![connection_schema](docs/img/connection_schema.jpg)
+### Configuration
 
-![lamp](docs/img/lamp.jpg)
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `SECRET_KEY` | random at every start | session signing key; set it to keep sessions across restarts |
+| `DATABASE_URL` | `sqlite:///dagurover.db` | SQLAlchemy URL; relative SQLite paths live in `instance/` |
+| `GPS_PORT` | `/dev/serial0` | serial port of the GPS module, or `simulate` |
 
-![lamp_tapperware](docs/img/lamp_tapperware.jpg)
+Camera URL, heartbeat interval, connection timeout, GPS recording interval,
+history size and map link are edited at runtime in **Settings**.
 
-![top](docs/img/top.jpg)
+### Running on the Raspberry Pi
 
-## Prerequisites
-* [Motion](https://motion-project.github.io/) 3rd party software to stream camera content, and the camera module. 
+```sh
+gunicorn -w 1 --threads 8 -b 0.0.0.0:8000 wsgi:app
+```
 
-* GPS Module NEO6M. 
+Use a single worker: the drivetrain, watchdog and GPS reader live in the
+process and own the GPIO pins and the serial port.
 
-**Quick start** (maybe on Debian-like distro):
+Hardware checks:
 
-***Motion***
+```sh
+flask --app dagurover motors-test --power 30   # runs every movement for 2 s
+flask --app dagurover gps-monitor --count 10   # prints the next 10 fixes
+```
 
-installation:
+### Camera (Motion)
+
 ```sh
 sudo apt install motion
+sudo cp docs/motion.conf /etc/motion/motion.conf   # sample configuration, review it
+sudo systemctl enable --now motion
 ```
 
-configuration:
-```sh
-sudo nano /etc/motion/motion.conf
-```
+Then set the stream URL, for example `http://<rover-address>:8081`, in
+**Settings**.
 
-start:
-```sh
-sudo motion
-```
+### GPS module
 
-logs:
-```sh
-tail -f /var/log/motion
-```
-
-Look for motion_sample.conf in this project.
-
-***GPS NEO6M Module***
-
-Append to /boot/config.txt following code lines:
+The NEO-6M sends NMEA sentences on the Pi UART at 9600 baud. Enable the
+serial hardware and disable the serial login console:
 
 ```sh
-dtparam=spi=on
-dtoverlay=pi3-disable-bt
-core_freq=250
-enable_uart=1
-force_turbo=1
+sudo raspi-config   # Interface Options → Serial Port:
+                    #   login shell over serial: No, serial port hardware: Yes
 ```
 
-Modify /boot/cmdline.txt to turn off UART as a serial console (due Raspbian behaviour):
-```sh
-sudo cp /boot/cmdline.txt /boot/cmdline_backup.txt
-sudo nano /boot/cmdline.txt
+On a Raspberry Pi 3 the full UART is used by Bluetooth; to give it back to the
+GPIO header add this line to `/boot/firmware/config.txt` (`/boot/config.txt`
+on older releases) and reboot:
+
+```text
+dtoverlay=disable-bt
 ```
 
-WARNING: replace content of cmdline.txt with following but **don't change** old "root" (/dev value) value:
-```sh
-dwc_otg.lpm_enable=0 console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 elevator=deadline fsck.repair=yes rootwait quiet splash plymouth.ignore-serial-consoles
-```
+Check the module with `cat /dev/serial0` (or `flask --app dagurover gps-monitor`)
+once its LED starts blinking: the first fix outdoors can take a few minutes.
 
-reboot
-
-Wait some minute to blue led blinking on GPS Module, the run:
+## Development
 
 ```sh
-sudo cat /dev/ttyAMA0
-
-```
-and verify data.
-
-Now, found which port point to serial port:
-```sh
-ls -l /dev
+pip install -e ".[dev]"
+pre-commit install
+pytest --cov            # tests with coverage
+pre-commit run --all-files   # Ruff lint and format, file hygiene checks
 ```
 
-if output is:
-```sh
-serial0 -> ttyAMA0
-serial1 -> ttyS0
-```
+The tests run without hardware: GPIO is replaced by `dagurover/gpio_stub.py`
+and the GPS by recorded and simulated NMEA sentences. CI runs the same checks
+on Python 3.10–3.13.
 
-we need to execute:
-```sh
-sudo systemctl stop serial-getty@ttyAMA0.service
-sudo systemctl disable serial-getty@ttyAMA0.service
-```
+## Roadmap
 
-otherwise if output is:
-```sh
-serial0 -> ttyS0
-serial1 -> ttyAMA0
-```
-
-we need to execute:
-```sh
-sudo systemctl stop serial-getty@ttyS0.service
-sudo systemctl disable serial-getty@ttyS0.service
-```
-
-To test GPS hardware is properly working, run script 'gps_hw_test.py', it should show something like:
-```sh
-(venv) pi@raspberrypi:~/DaguRoverPi/flaskr $ python3 gps_hw_test.py 
-Time=18:22:35 Satellites=06 GPSQuality=1 Altitude=256.5M Latitude=N,4536.22335 Longitude=E,00957.96886
-Time=18:22:36 Satellites=06 GPSQuality=1 Altitude=256.5M Latitude=N,4536.22331 Longitude=E,00957.96868
-Time=18:22:37 Satellites=06 GPSQuality=1 Altitude=256.5M Latitude=N,4536.22329 Longitude=E,00957.96858
-Time=18:22:38 Satellites=06 GPSQuality=1 Altitude=256.4M Latitude=N,4536.22328 Longitude=E,00957.96857
-Time=18:22:39 Satellites=06 GPSQuality=1 Altitude=256.3M Latitude=N,4536.22330 Longitude=E,00957.96862
-Time=18:22:40 Satellites=06 GPSQuality=1 Altitude=256.2M Latitude=N,4536.22334 Longitude=E,00957.96867
-Time=18:22:41 Satellites=06 GPSQuality=1 Altitude=255.9M Latitude=N,4536.22340 Longitude=E,00957.96875
-Time=18:22:42 Satellites=06 GPSQuality=1 Altitude=255.7M Latitude=N,4536.22345 Longitude=E,00957.96885
-```
-
-## Installing
-
-From the project root:
-```sh
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python3 init-db.py
-```
-Init DB process will create two users:
-
-**admin** (pwd: admin role: ADMIN - can handle users)
-
-**user** (pwd: user role: USER - cannot handle users)
-
-## Running
-
-__remember to run motion to stream cam data:__
-```sh
-sudo motion &
-```
-
-__run as app:__
-
-```sh
-export FLASK_APP=flaskr
-flask run
-```
-
-__run as wsgi server:__
-
-```sh
-waitress-serve --host localhost --port 8080 --call 'flaskr:create_app'
-```
-or
-```sh
-gunicorn --worker-class eventlet -w 1 -b localhost:8080 wsgi
-```
-
-## Deployment
-
-As seen above (gunicorn, waitress...)
-
-## TODO:
-* [ ] Allow lamp to be switched on/off.
-* [ ] IRsensor to automatically avoid obstacles.
-* [ ] Use only one LiPo battery for both Raspberry and motors (introduce 7V to 5V voltage converter).
-* [ ] Improve aquiring satellites speed.
-* [ ] Add night vision camera.
-* [ ] Update/Re-Design connection schema.
-
-## Authors 
-
-Franco Parodi <franco.parodi@aol.com>
+- [ ] Switch the front lamp from the cockpit (relay already wired on BCM 25).
+- [ ] Infrared sensors to stop before obstacles.
+- [ ] Single LiPo battery for motors and Raspberry Pi through a 5 V regulator.
+- [ ] Night-vision camera.
 
 ## License
 
-This project is licensed under the MIT License
+[MIT](LICENSE) © Franco Parodi
