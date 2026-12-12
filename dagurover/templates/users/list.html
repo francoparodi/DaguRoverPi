@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h4 mb-0">Users</h1>
+  <a class="btn btn-primary btn-sm ms-auto" href="{{ url_for('users.create') }}">New user</a>
+</div>
+
+<table class="table table-sm align-middle">
+  <thead>
+    <tr>
+      <th scope="col">Username</th>
+      <th scope="col">Email</th>
+      <th scope="col">Role</th>
+      <th scope="col">Status</th>
+      <th scope="col"><span class="visually-hidden">Actions</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.role.value | title }}</td>
+      <td>
+        {% if user.enabled %}<span class="badge text-bg-success">Enabled</span>
+        {% else %}<span class="badge text-bg-secondary">Disabled</span>{% endif %}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('users.edit', user_id=user.id) }}">Edit</a>
+        {% if user.id != current_user.id %}
+        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('users.delete', user_id=user.id) }}">Delete</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

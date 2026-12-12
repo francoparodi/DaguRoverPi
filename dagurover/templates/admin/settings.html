@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-8 col-lg-6">
+    <h1 class="h4 mb-3">Settings</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <fieldset class="mb-3">
+        <legend class="h6">Camera</legend>
+        {{ field(form.camera_url, placeholder="http://rover.local:8081") }}
+      </fieldset>
+      <fieldset class="mb-3">
+        <legend class="h6">Connection</legend>
+        {{ field(form.heartbeat_interval) }}
+        {{ field(form.connection_timeout) }}
+      </fieldset>
+      <fieldset class="mb-3">
+        <legend class="h6">GPS</legend>
+        {{ field(form.gps_record_interval) }}
+        {{ field(form.gps_history_limit) }}
+        {{ field(form.map_url_template) }}
+      </fieldset>
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

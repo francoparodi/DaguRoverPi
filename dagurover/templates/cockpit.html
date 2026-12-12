@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% set labels = {
+  "FORWARD": ("Forward", "&#9650;"),
+  "COUNTERCLOCKWISE": ("Rotate counter-clockwise", "&#8634;"),
+  "STOP": ("Stop", "&#9632;"),
+  "CLOCKWISE": ("Rotate clockwise", "&#8635;"),
+  "BACKWARD": ("Backward", "&#9660;"),
+} %}
+
+{% macro drive_button(command) %}
+  <button type="button" class="btn {{ 'btn-danger' if command == 'STOP' else 'btn-primary' }} drive-button"
+          data-command="{{ command }}" title="{{ labels[command][0] }}" aria-label="{{ labels[command][0] }}">
+    {{ labels[command][1]|safe }}
+  </button>
+{% endmacro %}
+
+{% block title %}Cockpit{% endblock %}
+
+{% block content %}
+<div id="cockpit" class="row justify-content-center g-4"
+     data-heartbeat-interval="{{ settings.heartbeat_interval }}"
+     data-drive-url="{{ url_for('cockpit.drive') }}"
+     data-power-url="{{ url_for('cockpit.power') }}"
+     data-heartbeat-url="{{ url_for('cockpit.heartbeat') }}">
+
+  <div class="col-lg-6 text-center">
+    {% if settings.camera_url %}
+    <img class="camera img-fluid rounded border" src="{{ settings.camera_url }}" alt="Rover camera">
+    {% else %}
+    <div class="camera-placeholder rounded border d-flex align-items-center justify-content-center text-secondary">
+      No camera configured
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="d-flex justify-content-between mb-3 small">
+      <span>Link: <span id="link-status" class="badge text-bg-danger">offline</span></span>
+      <span>Moving: <span id="command-status" class="badge text-bg-secondary">STOP</span></span>
+    </div>
+
+    <label for="power" class="form-label">Power: <output id="power-value">50</output>%</label>
+    <input type="range" class="form-range mb-4" id="power" min="0" max="100" step="10" value="50">
+
+    <div class="drive-pad mx-auto">
+      <div></div>{{ drive_button("FORWARD") }}<div></div>
+      {{ drive_button("COUNTERCLOCKWISE") }}{{ drive_button("STOP") }}{{ drive_button("CLOCKWISE") }}
+      <div></div>{{ drive_button("BACKWARD") }}<div></div>
+    </div>
+    <p class="form-text text-center mt-2">Keyboard: arrow keys to move, space to stop.</p>
+
+    <h2 class="h6 mt-4">GPS</h2>
+    <dl id="gps" class="row small mb-0">
+      <dt class="col-5">Position</dt><dd class="col-7" id="gps-position">no fix</dd>
+      <dt class="col-5">Altitude</dt><dd class="col-7" id="gps-altitude">&ndash;</dd>
+      <dt class="col-5">Satellites</dt><dd class="col-7" id="gps-satellites">&ndash;</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cockpit.js') }}"></script>
+{% endblock %}

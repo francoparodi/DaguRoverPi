@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}GPS history{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">GPS history</h1>
+  {% if records %}
+  <form method="post" action="{{ url_for('admin.clear_gps_records') }}"
+        onsubmit="return confirm('Delete every recorded position?');">
+    {{ form.hidden_tag() }}
+    <button type="submit" class="btn btn-outline-danger btn-sm">Clear history</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if records %}
+<p class="text-secondary small">
+  {{ total }} position{{ "s" if total != 1 }} recorded{% if total > page_size %}, showing the latest {{ page_size }}{% endif %}.
+</p>
+<div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Recorded (UTC)</th><th>Latitude</th><th>Longitude</th><th>Altitude</th>
+        <th>Satellites</th><th>Quality</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td>{{ record.recorded_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+        <td>{{ "%.6f"|format(record.latitude) }}</td>
+        <td>{{ "%.6f"|format(record.longitude) }}</td>
+        <td>{{ "%.1f m"|format(record.altitude) if record.altitude is not none else "–" }}</td>
+        <td>{{ record.satellites }}</td>
+        <td>{{ record.quality }}</td>
+        <td><a href="{{ settings.map_url(record.latitude, record.longitude) }}" target="_blank" rel="noopener">Map</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-secondary">No positions recorded yet.</p>
+{% endif %}
+{% endblock %}

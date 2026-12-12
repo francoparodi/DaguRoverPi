@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-6">
+    <h1 class="h4 mb-3">{{ title }}</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.username, autocomplete="off") }}
+      {{ field(form.email) }}
+      {{ field(form.password, autocomplete="new-password",
+               placeholder=("Leave blank to keep the current password" if request.endpoint == "users.edit" else "")) }}
+      {{ field(form.role) }}
+      {{ field(form.enabled) }}
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn btn-link" href="{{ url_for('users.list_users') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

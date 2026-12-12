@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dagurover-pi"
+version = "1.0.0"
+description = "Drive a Raspberry Pi rover from the browser, with live camera and GPS tracking."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Franco Parodi" }]
+requires-python = ">=3.10"
+dependencies = [
+    "Flask>=3.0",
+    "Flask-Login>=0.6.3",
+    "Flask-SQLAlchemy>=3.1",
+    "Flask-WTF>=1.2",
+    "WTForms>=3.3",
+    "email-validator>=2.0",
+    "pynmea2>=1.19",
+    "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+pi = ["RPi.GPIO>=0.7.1", "gunicorn>=22"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.8", "pre-commit>=3.5"]
+
+[project.urls]
+Repository = "https://github.com/francoparodi/DaguRoverPi"
+
+[tool.setuptools]
+packages = ["dagurover"]
+
+[tool.setuptools.package-data]
+dagurover = ["templates/**/*.html", "static/**/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "ARG", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# `GPIO` is the conventional name of the RPi.GPIO module.
+"*/hardware.py" = ["N812"]
+# Fixtures requested only for their side effects look like unused arguments.
+"tests/**" = ["ARG001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["dagurover"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
