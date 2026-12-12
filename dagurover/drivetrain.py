@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 PWM_FREQUENCY_HZ = 50
 
 
-class Command(str, enum.Enum):
+class Command(enum.StrEnum):
     STOP = "STOP"
     FORWARD = "FORWARD"
     BACKWARD = "BACKWARD"

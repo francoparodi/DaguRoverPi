@@ -9,7 +9,7 @@ description = "Drive a Raspberry Pi rover from the browser, with live camera and
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Franco Parodi" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "Flask>=3.0",
     "Flask-Login>=0.6.3",
@@ -36,7 +36,7 @@ dagurover = ["templates/**/*.html", "static/**/*"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "ARG", "RUF"]
