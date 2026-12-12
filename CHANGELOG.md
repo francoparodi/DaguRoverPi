@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Python 3.11 or newer is required: WTForms 3.3 no longer supports 3.10.
+- String enums use `enum.StrEnum`.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added
@@ -49,5 +55,6 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 First version: Flask port of RaspiDaguRover with users, camera stream and GPS
 data.
 
+[Unreleased]: https://github.com/francoparodi/DaguRoverPi/compare/v1.0.0...develop
 [1.0.0]: https://github.com/francoparodi/DaguRoverPi/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/francoparodi/DaguRoverPi/releases/tag/v0.1.0
