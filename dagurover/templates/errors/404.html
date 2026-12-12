@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Not found{% endblock %}
+
+{% block content %}
+<h1 class="h4">Page not found</h1>
+<a href="{{ url_for('cockpit.index') }}">Back to the home page</a>
+{% endblock %}

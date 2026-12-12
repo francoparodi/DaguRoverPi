@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Forbidden{% endblock %}
+
+{% block content %}
+<h1 class="h4">Forbidden</h1>
+<p>You do not have permission to access this page.</p>
+<a href="{{ url_for('cockpit.index') }}">Back to the home page</a>
+{% endblock %}
