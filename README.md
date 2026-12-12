@@ -91,7 +91,7 @@ changed through `MOTOR_PINS` in the configuration.
 
 ## Getting started
 
-Requirements: Python 3.10 or newer.
+Requirements: Python 3.11 or newer.
 
 ```sh
 git clone https://github.com/francoparodi/DaguRoverPi.git
@@ -186,7 +186,7 @@ pre-commit run --all-files   # Ruff lint and format, file hygiene checks
 
 The tests run without hardware: GPIO is replaced by `dagurover/gpio_stub.py`
 and the GPS by recorded and simulated NMEA sentences. CI runs the same checks
-on Python 3.10–3.13.
+on Python 3.11–3.13.
 
 ## Roadmap
 
