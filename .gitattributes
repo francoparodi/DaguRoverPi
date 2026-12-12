@@ -1,3 +1,2 @@
-*.js linguist-detectable=false
-*.html linguist-detectable=false
-*.python linguist-detectable=true
+# Keep documentation and media out of the language statistics.
+docs/** linguist-documentation
