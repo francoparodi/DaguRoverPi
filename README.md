@@ -14,6 +14,21 @@ management and GPS tracking.
 
 ![Demo](docs/img/demo.gif)
 
+## Screenshots
+
+| Cockpit | Cockpit on a phone |
+| --- | --- |
+| ![Cockpit](docs/img/screenshot_cockpit.png) | ![Cockpit on a phone](docs/img/screenshot_cockpit_mobile.png) |
+
+| GPS history | Users |
+| --- | --- |
+| ![GPS history](docs/img/screenshot_gps_history.png) | ![Users](docs/img/screenshot_users.png) |
+
+![Settings](docs/img/screenshot_settings.png)
+
+The screenshots come from the simulated mode described below (no camera, GPS
+simulator); the animation above is the rover on real hardware.
+
 ## Features
 
 - **Cockpit**: drive with on-screen buttons or the arrow keys, set the motor
