@@ -10,6 +10,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Python 3.11 or newer is required: WTForms 3.3 no longer supports 3.10.
 - String enums use `enum.StrEnum`.
 
+### Fixed
+- On narrow screens the navigation bar wraps instead of overflowing the page.
+
+### Documentation
+- README screenshots of the cockpit (desktop and phone), GPS history, users
+  and settings pages.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added
